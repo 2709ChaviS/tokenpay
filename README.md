@@ -9,7 +9,7 @@ Stack: Next.js 16, Supabase (auth + Postgres + RLS), Razorpay, Resend, Vercel.
 | # | Step | Where |
 |---|------|-------|
 | 1 | Create Supabase project | supabase.com |
-| 2 | Paste `supabase/schema.sql` → Run | Supabase > SQL Editor |
+| 2 | Paste `supabase/schema.sql` → Run, then do the same with `supabase/security-fixes.sql` | Supabase > SQL Editor |
 | 3 | Auth > URL Configuration: Site URL = your app URL; add `<app url>/auth/callback` to Redirect URLs | Supabase |
 | 4 | (Optional) Auth > Providers > Email: turn off "Confirm email" for quick onboarding | Supabase |
 | 5 | Razorpay: create API keys (Test first). Add webhook `<app url>/api/webhooks/razorpay`, events `payment.captured` + `order.paid`, copy secret | Razorpay |
@@ -53,4 +53,3 @@ npm run dev
 
 - Single currency (INR), single GST rate (18%), no TDS.
 - No team seats; one login per deployment/account.
-- Demo login is off unless `NEXT_PUBLIC_DEMO_ENABLED=true`.
