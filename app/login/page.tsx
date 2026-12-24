@@ -8,7 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { HeroBackground } from '@/components/hero-background';
 
+// Public on purpose: this account is view-only (supabase/demo-read-only.sql).
+const DEMO_EMAIL = 'demo@tokenpay.app';
+const DEMO_PASSWORD = 'Demo2026Pass';
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || '';
+const DEMO_ENABLED = process.env.NEXT_PUBLIC_DEMO_ENABLED === 'true';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,6 +24,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -67,6 +72,22 @@ export default function LoginPage() {
     });
     if (error) { setError(error.message); return; }
     setInfo('Password reset link sent. Check your inbox.');
+  }
+
+  async function handleDemoLogin() {
+    setError(null);
+    setDemoLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: DEMO_EMAIL,
+      password: DEMO_PASSWORD,
+    });
+    setDemoLoading(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    router.push('/dashboard');
+    router.refresh();
   }
 
   return (
@@ -176,6 +197,34 @@ export default function LoginPage() {
             )}
           </form>
 
+          {DEMO_ENABLED && (
+          <>
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-white/10" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-black px-2 text-white/40">or</span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-2.5">
+            <p className="text-sm font-medium text-white">Recruiter or investor?</p>
+            <p className="text-xs text-white/50 leading-relaxed">
+              Pre-loaded demo account with sample invoices and clients. View only, no signup required.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full border-white/20 text-white hover:bg-white/10 rounded-lg h-9 text-sm bg-transparent"
+              onClick={handleDemoLogin}
+              disabled={demoLoading}
+            >
+              {demoLoading ? 'Logging in…' : 'View live demo →'}
+            </Button>
+          </div>
+          </>
+          )}
         </div>
       </div>
     </div>

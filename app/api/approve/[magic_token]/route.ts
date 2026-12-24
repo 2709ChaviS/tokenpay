@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { demoBlocked } from '@/lib/demo'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { approveToken } from '@/lib/approval'
 import { gstRateFor } from '@/lib/gst'
@@ -41,6 +42,8 @@ export async function POST(request: NextRequest, { params }: Ctx) {
   const { action, disputeReason } = await request.json().catch(() => ({}))
   const r: any = await load(magic_token)
   if (r.error) return NextResponse.json({ error: r.error }, { status: 404 })
+  const blocked = demoBlocked(r.seller?.email)
+  if (blocked) return blocked
   if (r.session.used_at || r.expired) return NextResponse.json({ error: 'Link expired or already used' }, { status: 410 })
   if (r.token.status !== 'submitted') return NextResponse.json({ error: 'Milestone is not awaiting approval' }, { status: 400 })
 

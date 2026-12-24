@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { demoBlocked } from '@/lib/demo'
 import { requireUser } from '@/lib/supabase-server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { emailApprovalLink, submitMilestone } from '@/lib/approval'
@@ -7,6 +8,8 @@ import { emailApprovalLink, submitMilestone } from '@/lib/approval'
 export async function POST(request: NextRequest) {
   const { user, supabase } = await requireUser()
   if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 })
+  const blocked = demoBlocked(user.email)
+  if (blocked) return blocked
 
   const { tokenId, sendEmail } = await request.json().catch(() => ({}))
   if (!tokenId) return NextResponse.json({ error: 'tokenId required' }, { status: 400 })

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { demoBlocked } from '@/lib/demo'
 import { requireUser } from '@/lib/supabase-server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { money } from '@/lib/gst'
@@ -6,6 +7,8 @@ import { money } from '@/lib/gst'
 export async function POST(request: NextRequest) {
   const { user, supabase } = await requireUser()
   if (!user) return NextResponse.json({ error: 'Not logged in' }, { status: 401 })
+  const blocked = demoBlocked(user.email)
+  if (blocked) return blocked
   const { clientId } = await request.json().catch(() => ({}))
   if (!clientId) return NextResponse.json({ error: 'clientId required' }, { status: 400 })
 

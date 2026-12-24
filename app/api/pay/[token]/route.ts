@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { demoBlocked } from '@/lib/demo'
 import Razorpay from 'razorpay'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 
@@ -31,6 +32,9 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
   const admin = supabaseAdmin()
   const { data: invoice } = await admin.from('invoices').select('*').eq('payment_link_token', token).single()
   if (!invoice) return NextResponse.json({ error: 'Invoice not found' }, { status: 404 })
+  const { data: owner } = await admin.from('users').select('email').eq('id', invoice.freelancer_id).single()
+  const blocked = demoBlocked(owner?.email)
+  if (blocked) return blocked
   if (invoice.payment_status === 'paid') return NextResponse.json({ error: 'Already paid' }, { status: 400 })
 
   const razorpay = new Razorpay({ key_id: process.env.RAZORPAY_KEY_ID, key_secret: process.env.RAZORPAY_KEY_SECRET })
